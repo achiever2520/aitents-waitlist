@@ -288,7 +288,7 @@ h2{font-size:clamp(28px,7.4vw,40px);line-height:1.22;font-weight:800;letter-spac
 <section class="prod">
   <div class="w">
     <p class="tag rv">그래서 이렇게 만들었습니다</p>
-    <h2 class="rv" style="margin-top:18px"><span class="h2pre">읽고 끝나는 전자책이 아니라,</span><span class="y">끝까지 실행하게 만드는</span><br><span class="uniq" id="uniq" aria-label="유일무이 ‘에이텐츠’ 스터디">&nbsp;</span><br><small class="h2sub">AI X Contents SNS Study</small></h2>
+    <h2 class="rv" style="margin-top:18px"><span class="h2pre">읽고 끝나는 전자책이 아니라,</span><span class="y">끝까지 실행하게 만드는</span><br><span class="uniq" id="uniq" aria-label="유일무이 ‘에이텐츠’ 스터디 1기">&nbsp;</span><br><small class="h2sub">AI X Contents SNS Study</small></h2>
     <div class="eq rv">
       <div><em>📖</em><b>실행형 전자책</b><span>읽는 즉시 따라 하는<br>단계별 가이드 + AI 프롬프트</span></div>
       <i>+</i>
@@ -1270,7 +1270,7 @@ h2 .h2sub{display:block;margin-top:8px;font-family:"Inter Tight",Pretendard,sans
 
 .eq em{display:block!important;font-size:34px;font-style:normal;line-height:1.1;margin-bottom:6px}
 .eq.in em{animation:bob 2.4s ease-in-out infinite}
-.uniq{display:inline-block;min-height:1.2em;color:#fff;white-space:nowrap;font-size:.9em}
+.uniq{display:inline-block;min-height:1.2em;color:#fff;white-space:nowrap;font-size:min(.9em,7vw)}
 .uniq .uq{color:var(--y)}
 .uniq.utyp::after{content:"";display:inline-block;width:3px;height:.85em;background:var(--y);margin-left:3px;vertical-align:-.05em;animation:caret .7s steps(1) infinite}
 .uniq.udone{animation:uglow 2.6s ease-in-out infinite}
@@ -1464,8 +1464,14 @@ h2.rv.in{transform:none;letter-spacing:-.03em!important;transition:opacity 1s,tr
     fetch(SCRIPT_URL).then(r => r.json()).then(d => {
       feed = (d && Array.isArray(d.recent) ? d.recent : []).filter(x => x && x.n && x.t && Date.now() - new Date(x.t) < 7 * 864e5);
       if (!feed.length) return runNotices();
-      let k = 0;
-      const next = () => { const x = feed[k++ % feed.length]; showToast(String(x.n).slice(0, 4), x.t); setTimeout(next, 7000 + Math.random() * 5000); };
+      // 실제 신청자를 무작위 순서로 한 번씩, 사이사이 안내를 섞어 같은 이름이 연달아 뜨지 않게
+      let bag = [], last = null, n = 0, nk = 0;
+      const pick = () => { if (!bag.length) bag = feed.slice().sort(() => Math.random() - .5); let x = bag.pop(); if (x === last && bag.length) { bag.unshift(x); x = bag.pop(); } return (last = x); };
+      const next = () => {
+        n++;
+        if (feed.length < 3 && n % 2 === 0) { const [a, b] = NOTICES[nk++ % NOTICES.length]; showNotice(a, b); }
+        else { const x = pick(); showToast(String(x.n).slice(0, 4), x.t); }
+        setTimeout(next, 7000 + Math.random() * 5000); };
       setTimeout(next, 5000);
     }).catch(runNotices);
   } else runNotices();
@@ -1570,10 +1576,10 @@ h2.rv.in{transform:none;letter-spacing:-.03em!important;transition:opacity 1s,tr
         if (el.classList.contains("sm")) {
           const t = document.createElement("div"); t.className = "typing" + (el.classList.contains("me") ? " r" : ""); t.innerHTML = "<u></u><u></u><u></u>";
           el.before(t);
-          setTimeout(() => { t.remove(); el.classList.add("on"); setTimeout(next, 380); }, 520);
-        } else { el.classList.add("on"); setTimeout(next, 650); }
+          setTimeout(() => { t.remove(); el.classList.add("on"); setTimeout(next, 200); }, 300);
+        } else { el.classList.add("on"); setTimeout(next, 380); }
       };
-      setTimeout(next, 300);
+      setTimeout(next, 150);
     }, { threshold: .5 }).observe(st);
   });
 
@@ -1622,7 +1628,7 @@ h2.rv.in{transform:none;letter-spacing:-.03em!important;transition:opacity 1s,tr
       requestAnimationFrame(run); }, { threshold: .4 }).observe(wf); }
 
   // '유일무이 에이텐츠 스터디' 타이핑
-  { const u = $("uniq"), SEG = [["유일무이 ", 0], ["‘에이텐츠’", 1], [" 스터디", 0]], total = SEG.reduce((n, [t]) => n + t.length, 0);
+  { const u = $("uniq"), SEG = [["유일무이 ", 0], ["‘에이텐츠’", 1], [" 스터디 1기", 0]], total = SEG.reduce((n, [t]) => n + t.length, 0);
     const draw = n => { u.textContent = ""; let left = n; for (const [t, q] of SEG) { if (left <= 0) break; const part = t.slice(0, left); left -= part.length;
       if (q) { const sp = document.createElement("span"); sp.className = "uq"; sp.textContent = part; u.append(sp); } else u.append(part); } if (!n) u.innerHTML = "&nbsp;"; };
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
